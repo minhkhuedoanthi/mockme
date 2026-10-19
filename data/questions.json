@@ -1,0 +1,12 @@
+[
+  {"id": "q01", "type": "behavioral", "text": "Tell me about a time a project you were working on fell behind schedule. What did you do?"},
+  {"id": "q02", "type": "technical", "text": "How would you design a URL shortening service that needs to handle a large number of reads?"},
+  {"id": "q03", "type": "behavioral", "text": "Describe a disagreement you had with a teammate about a technical decision. How was it resolved?"},
+  {"id": "q04", "type": "technical", "text": "A web page that used to load quickly now takes several seconds. How would you find the cause?"},
+  {"id": "q05", "type": "behavioral", "text": "Tell me about a mistake you made that reached users or production. What happened afterward?"},
+  {"id": "q06", "type": "technical", "text": "How would you design a rate limiter for a public API?"},
+  {"id": "q07", "type": "behavioral", "text": "Describe a time you had to learn an unfamiliar technology quickly to get something done."},
+  {"id": "q08", "type": "technical", "text": "Walk me through how you would build a feature that lets users upload profile pictures."},
+  {"id": "q09", "type": "behavioral", "text": "Tell me about a time you received critical feedback on your work. How did you respond?"},
+  {"id": "q10", "type": "technical", "text": "How would you design a system that sends a reminder notification to users at a time they choose?"}
+]

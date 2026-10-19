@@ -1,0 +1,18 @@
+# Secrets: the OpenAI key lives only in .env
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Generated failure log
+data/failures.jsonl
+
+# Human tester transcripts must never be committed (proposal, Ethical Considerations)
+data/human/
+
+.DS_Store
