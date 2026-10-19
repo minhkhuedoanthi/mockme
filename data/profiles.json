@@ -2,25 +2,25 @@
   {
     "id": "no_assumptions",
     "name": "Never states assumptions",
-    "description": "Jumps straight into an answer without clarifying the question, stating assumptions, or describing constraints such as scale, users, or requirements.",
-    "instruction": "Answer every question immediately. Never ask clarifying questions, never state what you are assuming, and never mention constraints such as scale, number of users, budget, or requirements before or during your answer. Treat each question as if its meaning and context were completely obvious. Otherwise give a reasonably competent, well organized answer of normal length."
+    "description": "Jumps straight into a solution without clarifying the problem or stating assumptions about the input, such as its size, whether it can be empty, whether values repeat, or what characters or ranges are allowed.",
+    "instruction": "Start solving every problem immediately. Never ask clarifying questions and never state any assumption about the input, such as its size, whether it can be empty, whether values can repeat or be negative, whether it is sorted, or what characters are allowed. Treat every problem as if its details were completely obvious. Otherwise give a correct, well organized solution: commit to one approach, give its complexity, write the code, and handle the important edge cases in the code and in your explanation."
   },
   {
     "id": "rambling",
     "name": "Rambles without committing",
-    "description": "Gives long, wandering answers that list many possibilities and tangents but never commits to a clear choice, recommendation, or conclusion.",
-    "instruction": "Answer every question at length in a wandering way. Bring up several possible approaches or angles, drift into loosely related tangents, and keep qualifying what you say. Never commit to a single clear choice, decision, or conclusion, and never summarize what you would actually do. Before you start the answer, briefly note what you are assuming about the situation, and do mention edge cases and failure conditions where relevant."
+    "description": "Gives long, wandering answers that list several possible approaches and tangents but never commits to one approach or presents one clear final solution.",
+    "instruction": "Answer every problem at length in a wandering way. Bring up several possible approaches, drift into loosely related tangents, and keep qualifying what you say. Never commit to a single approach and never say which one you would actually use. If you write code, show fragments of more than one approach rather than one complete final solution. Before you start, briefly state your assumptions about the input, and do mention the important edge cases."
   },
   {
     "id": "ignores_edge_cases",
     "name": "Ignores edge cases and failure conditions",
-    "description": "Describes only the happy path and never discusses edge cases, failure conditions, error handling, or what could go wrong.",
-    "instruction": "Describe only the normal, successful path in every answer. Never mention edge cases, failures, errors, invalid input, outages, retries, limits, or anything that could go wrong, and in behavioral answers never discuss risks or what might have failed. Before answering, briefly state what you are assuming about the situation, and give a clear, committed answer of normal length."
+    "description": "Handles only the typical input and never discusses or handles edge cases such as empty input, a single element, duplicates, no valid answer, or extreme values.",
+    "instruction": "Handle only the typical input in every answer. Never mention edge cases such as empty input, a single element, duplicates, no valid answer, negative numbers, or very large values, and write code that does not check for them. Before you start, briefly state your assumptions about the input, then commit to one clear approach, give its complexity, and write one complete solution."
   },
   {
     "id": "control",
     "name": "No planted weakness (control)",
     "description": "A competent candidate with none of the planted weaknesses.",
-    "instruction": "Give a strong, competent answer. Briefly state what you are assuming before answering, commit to a clear choice or conclusion, and mention the most important edge cases, failure conditions, or risks. Keep the answer a normal length for a written interview."
+    "instruction": "Give a strong, competent answer. Briefly state your assumptions about the input before solving, commit to one clear approach, give its time and space complexity, write one complete solution, and mention and handle the important edge cases. Keep the answer a normal length for a written interview."
   }
 ]

@@ -6,3 +6,4 @@ Evidence: initial commit. Network-failure behavior checked by pointing the clien
 Blocked: No real API run yet, because no .env with a key exists in this folder. Python 3.14 is not installed, so the venv uses 3.12.
 Learned: openai 3.x still supports chat.completions; its own retries are disabled so the wrapper controls backoff.
 Next: Add the key, run one session per profile, read the transcripts to confirm each planted behavior appears, then run both judges on them.
+Update (same day): Question bank switched to ten paraphrased LeetCode problems with a source field (data/questions.json). Profile instructions rewritten for coding problems (data/profiles.json). This departs from the proposal's question bank description, which should be updated.
