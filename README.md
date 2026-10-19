@@ -2,7 +2,7 @@
 
 A written mock interview system that evaluates its own feedback. CSC 498 Senior Project, DePauw University, Fall 2026.
 
-A candidate simulator answers ten fixed interview questions while carrying a planted weakness. A blind judge reads the transcript and writes feedback. Hand-checking whether the judge named the planted weakness gives a hit rate and a false alarm rate, compared against a one-line baseline judge.
+A candidate simulator answers a LeetCode-style coding problem while carrying a planted weakness. Each session is one medium problem drawn from a ten-problem bank, sized for a roughly 30 minute interview. A blind judge reads the transcript and writes feedback. Hand-checking whether the judge named the planted weakness gives a hit rate and a false alarm rate, compared against a one-line baseline judge.
 
 ## Setup
 
@@ -21,6 +21,7 @@ cp .env.example .env    # then put your OpenAI key in .env
 ```
 python -m mockme.data                                   # print the question bank in order
 python -m mockme.session --profile no_assumptions       # run one simulated session
+python -m mockme.session --profile control --seed 42    # reproduce a saved question selection
 python -m mockme.judge data/transcripts/<id>.json --show-prompt   # exact judge prompt, no API call
 python -m mockme.judge data/transcripts/<id>.json --judge both    # designed + baseline feedback
 pytest                                                  # tests, no network, no cost
@@ -32,7 +33,7 @@ Profiles: `no_assumptions`, `rambling`, `ignores_edge_cases`, `control`.
 
 | Path | What it is |
 |---|---|
-| `data/questions.json` | Ten questions, fixed order |
+| `data/questions.json` | Ten paraphrased LeetCode problems, tagged easy or medium |
 | `data/profiles.json` | Three weakness profiles and the control |
 | `data/transcripts/` | One JSON file per session |
 | `data/feedback/` | One JSON file per session and judge |

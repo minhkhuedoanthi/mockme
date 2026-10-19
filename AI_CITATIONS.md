@@ -13,3 +13,15 @@ Tool: Claude Code (claude-opus-5-5)
 Files: data/questions.json, data/profiles.json
 Prompt: "for questions, can you do 10 leetcode questions?"
 What it did: Replaced the question bank with ten well-known LeetCode problems, paraphrased with a source field naming each original, and rewrote the profile instructions so each weakness applies to coding problems.
+
+## 2026-10-18 17:20
+Tool: Claude Code (claude-opus-5-5)
+Files: data/questions.json, mockme/config.py, mockme/data.py, mockme/session.py, tests/test_data.py, tests/test_session.py
+Prompt: "one interview should only take 30 minute ish"
+What it did: Added a difficulty tag to each problem, swapped Course Schedule and LRU Cache for two easy problems, and made each session draw its questions from the bank with a recorded seed.
+
+## 2026-10-18 17:25
+Tool: Claude Code (claude-opus-5-5)
+Files: mockme/config.py, mockme/prompts/judge_designed.txt, tests/test_data.py, tests/test_session.py, README.md
+Prompt: "maybe 1 question for each session"
+What it did: Set each session to one medium problem and reworded the designed judge prompt for a single answer.

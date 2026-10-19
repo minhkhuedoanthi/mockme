@@ -7,3 +7,4 @@ Blocked: No real API run yet, because no .env with a key exists in this folder. 
 Learned: openai 3.x still supports chat.completions; its own retries are disabled so the wrapper controls backoff.
 Next: Add the key, run one session per profile, read the transcripts to confirm each planted behavior appears, then run both judges on them.
 Update (same day): Question bank switched to ten paraphrased LeetCode problems with a source field (data/questions.json). Profile instructions rewritten for coding problems (data/profiles.json). This departs from the proposal's question bank description, which should be updated.
+Update (same day): Sessions now draw one medium problem from the bank, sized for a roughly 30 minute interview (mockme/config.py SESSION_MIX). The selection seed is saved in each transcript. Bank now has 4 easy and 6 medium problems. Designed judge prompt reworded for a single answer. 31 tests pass.

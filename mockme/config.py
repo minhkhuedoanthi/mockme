@@ -15,6 +15,12 @@ FAILURES_PATH = DATA_DIR / "failures.jsonl"
 
 MODEL = os.environ.get("MOCKME_MODEL", "gpt-4o")
 
+# AI-assisted: Claude Code, 2026-10-18. Prompt: "one interview should only take 30 minute ish"
+# AI-assisted: Claude Code, 2026-10-18. Prompt: "maybe 1 question for each session"
+# One interview should take about 30 minutes: a single medium problem drawn
+# from the bank per session. Easy problems stay in the bank for other mixes.
+SESSION_MIX = {"medium": 1}
+
 # The simulator runs hot so answers vary across sessions; the judge runs cold
 # for consistency. Final values are to be recorded in the final report.
 SIMULATOR_TEMPERATURE = 0.9

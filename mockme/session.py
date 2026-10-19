@@ -6,13 +6,14 @@ Usage (Checkpoint 1 demo):
 """
 import argparse
 import json
+import random
 import secrets
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
 from . import config, simulator
-from .data import get_profile, load_profiles, load_questions
+from .data import get_profile, load_profiles, load_questions, select_questions
 from .llm import LLMClient
 
 
@@ -43,6 +44,7 @@ def run_session(
     out_dir: Path = config.TRANSCRIPTS_DIR,
     session_id: str | None = None,
     on_turn=None,
+    seed: int | None = None,
 ) -> dict:
     """Walk the questions in order, call the simulator for each, save the transcript.
 
@@ -50,7 +52,13 @@ def run_session(
     saved with status "failed" and the error, and the failure is returned
     rather than raised.
     """
-    questions = questions if questions is not None else load_questions()
+    # AI-assisted: Claude Code, 2026-10-18. Prompt: "one interview should only take 30 minute ish"
+    # Without explicit questions, draw this session's set from the bank. The seed
+    # is saved in the transcript so the selection can be reproduced.
+    if seed is None:
+        seed = random.randrange(2**32)
+    if questions is None:
+        questions = select_questions(load_questions(), random.Random(seed))
     profile = profile if profile is not None else get_profile(profile_id)
     session_id = session_id or new_session_id()
 
@@ -59,6 +67,7 @@ def run_session(
         "profile_id": profile_id,
         "model": client.model,
         "timestamp": datetime.now(timezone.utc).isoformat(),
+        "seed": seed,
         "status": "in_progress",
         "turns": [],
     }
@@ -89,11 +98,12 @@ def _print_turn(n: int, total: int, turn: dict) -> None:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Run one simulated interview session.")
     parser.add_argument("--profile", required=True, choices=list(load_profiles()))
+    parser.add_argument("--seed", type=int, help="reproduce a previous question selection")
     args = parser.parse_args(argv)
 
     client = LLMClient()
     print(f"Running session with profile '{args.profile}' on model {client.model}", flush=True)
-    transcript = run_session(args.profile, client, on_turn=_print_turn)
+    transcript = run_session(args.profile, client, on_turn=_print_turn, seed=args.seed)
     path = transcript_path(transcript["session_id"])
     print(f"\nStatus: {transcript['status']}")
     if transcript["status"] != "complete":
