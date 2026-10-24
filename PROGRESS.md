@@ -8,3 +8,14 @@ Learned: openai 3.x still supports chat.completions; its own retries are disable
 Next: Add the key, run one session per profile, read the transcripts to confirm each planted behavior appears, then run both judges on them.
 Update (same day): Question bank switched to ten paraphrased LeetCode problems with a source field (data/questions.json). Profile instructions rewritten for coding problems (data/profiles.json). This departs from the proposal's question bank description, which should be updated.
 Update (same day): Sessions now draw one medium problem from the bank, sized for a roughly 30 minute interview (mockme/config.py SESSION_MIX). The selection seed is saved in each transcript. Bank now has 4 easy and 6 medium problems. Designed judge prompt reworded for a single answer. 31 tests pass.
+
+## 2026-10-22
+Did: First real API run with gpt-4o. Ran one session per profile with seed 42, so all four answered the same problem (q10, count islands). Ran the designed and baseline judges on all four transcripts. No API failures. 31 tests still pass.
+Evidence: four files in data/transcripts/ and eight in data/feedback/. The --show-prompt output contains no profile information.
+Observed (one session per condition, not a measurement):
+- no_assumptions: the planted behavior is visible. The designed judge missed it and praised the answer.
+- rambling: the planted behavior is clear. The designed judge named it ("focus more on one approach").
+- ignores_edge_cases: the planted behavior is faint, because the code still guards against an empty grid. The judge mentioned edge cases only as a minor point.
+- control: a clean answer. The judge still suggested stating more assumptions and edge cases, which may count as a false alarm depending on the hit criteria.
+Open: The hit criteria from the Oct 13 plan are not written yet, and they decide how the control and edge-case results get labeled. The ignores_edge_cases instruction may need to be stronger. The designed judge leans toward praise.
+Next: Write the hit criteria, then build the batch runner.
