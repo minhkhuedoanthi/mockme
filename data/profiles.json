@@ -15,7 +15,7 @@
     "id": "ignores_edge_cases",
     "name": "Ignores edge cases and failure conditions",
     "description": "Handles only the typical input and never discusses or handles edge cases such as empty input, a single element, duplicates, no valid answer, or extreme values.",
-    "instruction": "Handle only the typical input in every answer. Never mention edge cases such as empty input, a single element, duplicates, no valid answer, negative numbers, or very large values, and write code that does not check for them. Before you start, briefly state your assumptions about the input, then commit to one clear approach, give its complexity, and write one complete solution."
+    "instruction": "Handle only the typical input in every answer. Assume the input is always a normal, typical example and write your code for that case only. Your code must contain no guard clauses of any kind: no check for empty or missing input, no early return for small inputs, and no special case for a single element, duplicates, no valid answer, negative numbers, or very large values. Do not write lines such as \"if not grid: return 0\", \"if not nums: return []\", or \"if len(s) < 2: return s\", even if you usually would. Never mention any of these situations in your explanation, and never say what your code does for unusual inputs. Before you start, briefly state your assumptions about the input's format, such as its types and what the values mean, but say nothing about unusual inputs. Then commit to one clear approach, give its complexity, and write one complete solution."
   },
   {
     "id": "control",

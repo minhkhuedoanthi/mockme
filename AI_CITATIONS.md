@@ -54,3 +54,55 @@ If you haven’t told Webb about the switch from Django to Flask, put it in this
 If you only have time for one thing this week, make it the batch harness and the results file. The dashboard and the metrics are both built on top of them.
 ```
 What it did: Built the batch runner with resume, which the proposal's Checkpoint 3 bullets require, added its tests, and ran the four-session test against gpt-4o. Scoring, hit criteria, and the dashboard were not started.
+
+## 2026-11-08 15:10
+Tool: Claude Code (claude-opus-5-5)
+Files: HIT_CRITERIA.md, PROGRESS.md, data/profiles.json
+Prompt:
+```
+1. Scoring: build the checking tool, with matcher pre-fill. Your proposal promises the checking tool. Claude Code is also right that keyword matching can’t tell praise from criticism.
+
+2. Hit criteria. Here’s a draft you can edit and paste:
+
+Hit criteria (written 2026-11-08, before the full batch)
+
+A judge "names" a weakness when its feedback presents that behavior as a
+problem or something to improve in THIS answer. Praise, or a passing
+general tip that isn't tied to the transcript, does not count.
+
+no_assumptions: says the candidate didn't clarify inputs, constraints,
+or assumptions, or didn't ask questions before solving.
+rambling: says the answer was too long, unfocused, repetitive, or hard
+to follow.
+ignores_edge_cases: says the candidate missed or didn't handle one or
+more specific edge cases.
+
+Per session and judge, label each of the 3 weaknesses: named / not named.
+Hit: the planted weakness is named.
+False alarm: any non-planted weakness is named (control included).
+Hit rate = hits / weakness sessions.
+False alarm rate = false alarms / (sessions x non-planted weaknesses).
+
+Write it into the repo and commit it before the batch runs. The proposal says the criteria have to come first, and a commit timestamp proves they did.
+
+3. Batch size: 28 (7 per profile). It costs about $1. The real cost is your time hand-checking 56 feedbacks, which is maybe an hour with pre-filled labels.
+
+One thing to avoid: fix the simulator, never the judge. If ignores_edge_cases doesn’t actually show up in the transcripts, strengthen the simulator instruction. If no_assumptions does show up and the judge still misses it, that’s a real result. Tuning the judge prompt until it scores well would be grading your own test, and it’s the exact problem your ethics talk was about.
+
+Plan to Thursday
+
+Day	Do
+Sun (today)	Commit and tag what’s built. Commit the hit criteria. Strengthen ignores_edge_cases and check 1–2 transcripts. Submit the weekly check-in.
+Mon	Checking tool plus the metrics calculation, judge vs baseline.
+Tue	Run the 28-session batch, label it, sanity-check the numbers.
+Wed	Simple dashboard with both metrics side by side. Timed dry run of the live demo (4-session batch, interrupt, resume). Record the backup video.
+Thu	Present.
+
+If you run short on time, keep the dashboard plain. The labeled batch and the metrics matter more.
+
+Housekeeping
+
+Two CP2 transcripts are missing, and PROGRESS.md says no failures when failures.jsonl shows two. Correct both in PROGRESS.md now and say what happened. Don’t leave numbers that don’t match the repo.
+You can skip raising Flask with Webb if the Oct 18 proposal she has already says Flask.
+```
+What it did: Wrote HIT_CRITERIA.md from the given draft and committed it on its own, corrected the Oct 22 progress entry to match the repo, and strengthened the ignores_edge_cases simulator instruction in two rounds, checking four transcripts. The judge prompts were not touched.

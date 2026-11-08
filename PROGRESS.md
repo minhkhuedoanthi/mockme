@@ -30,3 +30,9 @@ Did: Built the batch runner (mockme/batch.py). One command runs N sessions round
 Evidence: batch b-20261106-231427-b113e8, four sessions on gpt-4o, 4 complete and 0 failed. It was interrupted with a real SIGINT after session 2's transcript. Resume skipped session 1, reused session 2's transcript, and ran the rest. A second resume made no API calls.
 Open: The proposal's Checkpoint 3 bullets include resume and a hand-labeling checking tool, and the Oct 22 entry above says four transcripts and eight feedback files, but only three of each are in the repo.
 Next: Write the hit criteria, then build scoring.
+
+## 2026-11-08
+Did: Committed and tagged the batch runner (checkpoint-3-harness). Wrote and committed HIT_CRITERIA.md before the full batch. Corrected the Oct 22 entry. Strengthened the ignores_edge_cases instruction: no guard clauses, assumptions limited to the input's format, and named examples of the banned lines. The judge prompt was not changed.
+Evidence: four ignores_edge_cases sessions with the new instruction, gpt-4o, simulator only. First revision: s-20261108-230325-455dcf (q10) still has "if not grid: return 0", and s-20261108-230330-144e45 (q08) has no guard and does not mention edge cases. Second revision, with named lines: s-20261108-230345-da1f1c (q10) still has the guard, and s-20261108-230350-c2cc2b (q10) has none.
+Learned: On q10 the model writes the empty-grid guard in about half of sessions even when told not to. In the full batch, some ignores_edge_cases sessions will not show the planted behavior.
+Next: Build the checking tool with matcher pre-fill and the metrics script.
