@@ -24,6 +24,8 @@ python -m mockme.session --profile no_assumptions       # run one simulated sess
 python -m mockme.session --profile control --seed 42    # reproduce a saved question selection
 python -m mockme.judge data/transcripts/<id>.json --show-prompt   # exact judge prompt, no API call
 python -m mockme.judge data/transcripts/<id>.json --judge both    # designed + baseline feedback
+python -m mockme.batch --sessions 4                     # N sessions across all profiles, both judges
+python -m mockme.batch --resume <batch_id>              # finish an interrupted batch, retry failures
 pytest                                                  # tests, no network, no cost
 ```
 
@@ -37,6 +39,7 @@ Profiles: `no_assumptions`, `rambling`, `ignores_edge_cases`, `control`.
 | `data/profiles.json` | Three weakness profiles and the control |
 | `data/transcripts/` | One JSON file per session |
 | `data/feedback/` | One JSON file per session and judge |
+| `data/results/` | One JSON file per batch: a row per session with profile, transcript path, and both judges' feedback |
 | `data/failures.jsonl` | API failures recorded by session id (gitignored) |
 | `mockme/prompts/` | Simulator and judge prompt text |
 | `mockme/llm.py` | The single API wrapper: retries, backoff, rate limiting |

@@ -19,3 +19,9 @@ Observed (one session per condition, not a measurement):
 - control: a clean answer. The judge still suggested stating more assumptions and edge cases, which may count as a false alarm depending on the hit criteria.
 Open: The hit criteria from the Oct 13 plan are not written yet, and they decide how the control and edge-case results get labeled. The ignores_edge_cases instruction may need to be stronger. The designed judge leans toward praise.
 Next: Write the hit criteria, then build the batch runner.
+
+## 2026-11-06
+Did: Built the batch runner (mockme/batch.py). One command runs N sessions round robin across the four profiles through both judges and writes data/results/<batch_id>.json. Profiles in the same round share a seed, so they get the same problem. A failed session is recorded and the batch moves on. --resume skips finished work and retries failures. 10 new tests, 41 pass.
+Evidence: batch b-20261106-231427-b113e8, four sessions on gpt-4o, 4 complete and 0 failed. It was interrupted with a real SIGINT after session 2's transcript. Resume skipped session 1, reused session 2's transcript, and ran the rest. A second resume made no API calls.
+Open: The proposal's Checkpoint 3 bullets include resume and a hand-labeling checking tool, and the Oct 22 entry above says four transcripts and eight feedback files, but only three of each are in the repo.
+Next: Write the hit criteria, then build scoring.

@@ -11,6 +11,7 @@ QUESTIONS_PATH = DATA_DIR / "questions.json"
 PROFILES_PATH = DATA_DIR / "profiles.json"
 TRANSCRIPTS_DIR = DATA_DIR / "transcripts"
 FEEDBACK_DIR = DATA_DIR / "feedback"
+RESULTS_DIR = DATA_DIR / "results"
 FAILURES_PATH = DATA_DIR / "failures.jsonl"
 
 MODEL = os.environ.get("MOCKME_MODEL", "gpt-4o")
