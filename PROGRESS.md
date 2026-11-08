@@ -19,6 +19,11 @@ Observed (one session per condition, not a measurement):
 - control: a clean answer. The judge still suggested stating more assumptions and edge cases, which may count as a false alarm depending on the hit criteria.
 Open: The hit criteria from the Oct 13 plan are not written yet, and they decide how the control and edge-case results get labeled. The ignores_edge_cases instruction may need to be stronger. The designed judge leans toward praise.
 Next: Write the hit criteria, then build the batch runner.
+Correction (2026-11-08): The evidence line above does not match the repo, and neither does "No API failures."
+- Transcripts: three of the four are in data/transcripts/ (no_assumptions, rambling, ignores_edge_cases). The fourth, s-20261022-222501-3c90f6, is missing. It was almost certainly the control session: it ran 5 seconds after ignores_edge_cases, in profile file order. Its feedback files still exist.
+- Feedback: three of the eight claimed files are in data/feedback/. Two are for s-20261022-222501-3c90f6. The designed one was regenerated at 16:13 PDT, after the baseline. The third is a designed file for s-20261023-000346-0d9437 (17:03 PDT), a session this entry does not mention. Its transcript is missing, and the feedback describes DFS and BFS fragments with no commitment, which reads like rambling. There are no feedback files for the no_assumptions, rambling, or ignores_edge_cases sessions above, so those judge observations cannot be checked against saved output.
+- Failures: data/failures.jsonl records two APIConnectionError failures after 4 attempts each, s-20261022-234732-306f4b at 16:47 PDT and s-20261023-000920-549ad2 at 17:09 PDT. Neither has a transcript.
+- None of the missing files were ever committed, so git has no record of them. What happened to them was not recorded.
 
 ## 2026-11-06
 Did: Built the batch runner (mockme/batch.py). One command runs N sessions round robin across the four profiles through both judges and writes data/results/<batch_id>.json. Profiles in the same round share a seed, so they get the same problem. A failed session is recorded and the batch moves on. --resume skips finished work and retries failures. 10 new tests, 41 pass.
