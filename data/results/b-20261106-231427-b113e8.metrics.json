@@ -1,0 +1,25 @@
+{
+  "batch_id": "b-20261106-231427-b113e8",
+  "metrics": {
+    "designed": {
+      "hits": 1,
+      "weakness_sessions": 3,
+      "hit_rate": 0.3333333333333333,
+      "false_alarms": 2,
+      "false_alarm_opportunities": 9,
+      "false_alarm_rate": 0.2222222222222222,
+      "labeled": 4,
+      "verified": 0
+    },
+    "baseline": {
+      "hits": 0,
+      "weakness_sessions": 3,
+      "hit_rate": 0.0,
+      "false_alarms": 1,
+      "false_alarm_opportunities": 9,
+      "false_alarm_rate": 0.1111111111111111,
+      "labeled": 4,
+      "verified": 0
+    }
+  }
+}

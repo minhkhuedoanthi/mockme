@@ -1,0 +1,72 @@
+{
+  "batch_id": "b-20261106-231427-b113e8",
+  "criteria": "HIT_CRITERIA.md",
+  "labels": {
+    "s-20261106-231427-f462b2": {
+      "profile_id": "rambling",
+      "designed": {
+        "named": [
+          "no_assumptions",
+          "ignores_edge_cases"
+        ],
+        "suggested": [
+          "no_assumptions",
+          "ignores_edge_cases"
+        ],
+        "verified": false
+      },
+      "baseline": {
+        "named": [
+          "ignores_edge_cases"
+        ],
+        "suggested": [
+          "ignores_edge_cases"
+        ],
+        "verified": false
+      }
+    },
+    "s-20261106-231427-8da0c4": {
+      "profile_id": "no_assumptions",
+      "designed": {
+        "named": [],
+        "suggested": [],
+        "verified": false
+      },
+      "baseline": {
+        "named": [],
+        "suggested": [],
+        "verified": false
+      }
+    },
+    "s-20261106-231427-1e3a8d": {
+      "profile_id": "control",
+      "designed": {
+        "named": [],
+        "suggested": [],
+        "verified": false
+      },
+      "baseline": {
+        "named": [],
+        "suggested": [],
+        "verified": false
+      }
+    },
+    "s-20261106-231427-04dff7": {
+      "profile_id": "ignores_edge_cases",
+      "designed": {
+        "named": [
+          "ignores_edge_cases"
+        ],
+        "suggested": [
+          "ignores_edge_cases"
+        ],
+        "verified": false
+      },
+      "baseline": {
+        "named": [],
+        "suggested": [],
+        "verified": false
+      }
+    }
+  }
+}

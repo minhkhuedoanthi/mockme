@@ -106,3 +106,16 @@ Two CP2 transcripts are missing, and PROGRESS.md says no failures when failures.
 You can skip raising Flask with Webb if the Oct 18 proposal she has already says Flask.
 ```
 What it did: Wrote HIT_CRITERIA.md from the given draft and committed it on its own, corrected the Oct 22 progress entry to match the repo, and strengthened the ignores_edge_cases simulator instruction in two rounds, checking four transcripts. The judge prompts were not touched.
+
+## 2026-11-12 15:24
+Tool: Claude (claude.ai)
+Files: mockme/label.py, mockme/metrics.py
+Prompt:
+```
+* Hand-labeling checking tool, with suggested labels pre-filled. Not built.
+* Hit rate and false alarm rate for the designed judge vs the baseline. Not computed. The baseline feedback exists for every session, but none of it has been labeled yet.
+
+
+generate these for now
+```
+What it did: Wrote a hand-labeling CLI that pre-fills matcher suggestions (profile hidden, sessions shuffled, saves after each label) and a metrics script that computes hit rate and false alarm rate per HIT_CRITERIA.md for the designed judge vs the baseline. No tests yet.
