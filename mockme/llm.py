@@ -7,8 +7,15 @@ Behavior (proposal, Technical Details > Reliability):
 - Enforces a minimum delay between calls to stay inside rate limits.
 - On a non-transient failure, or when retries run out, records the error
   against the session id and returns a failure result instead of raising.
+- A malformed reply (empty, cut off at the token limit, or a refusal) is
+  retried like a transient failure.
+- For the Checkpoint 4 demo, failures can be forced with environment
+  variables: MOCKME_FAIL_TIMES=n makes n attempts in a row fail, starting at
+  attempt MOCKME_FAIL_AT (default 1, counted across the whole process).
+  MOCKME_FAIL_KIND is "timeout" (default) or "malformed".
 """
 import json
+import os
 import sys
 import time
 from dataclasses import dataclass
@@ -30,6 +37,23 @@ class LLMResult:
     error: str = ""
 
 
+# AI-assisted: Claude (claude.ai), 2026-12-03. Prompt: see AI_CITATIONS.md, entry 2026-12-03 03:05 ("do all of these")
+class MalformedResponse(Exception):
+    """The API answered, but the reply can't be used: empty, cut off at the
+    token limit, or a refusal. Retried like a transient error."""
+
+
+class SimulatedFailure(Exception):
+    """A failure forced on purpose for the demo. Retried like a timeout."""
+
+
+def _env_int(name: str, default: int) -> int:
+    try:
+        return int(os.environ.get(name, default))
+    except ValueError:
+        return default
+
+
 def _transient_error_types() -> tuple[type[BaseException], ...]:
     import openai
 
@@ -40,19 +64,31 @@ def _transient_error_types() -> tuple[type[BaseException], ...]:
     )
 
 
-def _openai_send(model: str, messages: list[dict], temperature: float) -> str:
-    """Make one real API call. The key is read from the environment only."""
+# AI-assisted: Claude (claude.ai), 2026-12-03. Prompt: see AI_CITATIONS.md, entry 2026-12-03 03:05 ("do all of these")
+def _openai_send(
+    model: str, messages: list[dict], temperature: float, api_key: str | None = None
+) -> str:
+    """Make one real API call. The key comes from the caller (a user's own key,
+    held in memory for one request) or from .env. It is never written anywhere."""
     import openai
     from dotenv import load_dotenv
 
     load_dotenv(config.ROOT / ".env")
-    client = openai.OpenAI(timeout=60.0, max_retries=0)  # retries are ours
+    client = openai.OpenAI(api_key=api_key, timeout=60.0, max_retries=0)  # retries are ours
     response = client.chat.completions.create(
         model=model, messages=messages, temperature=temperature
     )
-    content = response.choices[0].message.content
+    if not response.choices:
+        raise MalformedResponse("response had no choices")
+    choice = response.choices[0]
+    refusal = getattr(choice.message, "refusal", None)
+    if refusal:
+        raise MalformedResponse(f"model refused: {refusal[:120]}")
+    if choice.finish_reason == "length":
+        raise MalformedResponse("reply was cut off at the token limit")
+    content = choice.message.content
     if not content or not content.strip():
-        raise ValueError("model returned an empty response")
+        raise MalformedResponse("model returned an empty response")
     return content.strip()
 
 
@@ -67,12 +103,22 @@ class LLMClient:
         failures_path: Path = config.FAILURES_PATH,
         min_delay: float = MIN_DELAY_SECONDS,
         log: Callable[[str], None] | None = None,
+        fail_at: int | None = None,
+        fail_times: int | None = None,
+        fail_kind: str | None = None,
     ):
         self.model = model
         self._send = send or _openai_send
-        self._transient = (
-            transient_errors if transient_errors is not None else _transient_error_types()
+        base = transient_errors if transient_errors is not None else _transient_error_types()
+        # AI-assisted: Claude (claude.ai), 2026-12-03. Prompt: see AI_CITATIONS.md, entry 2026-12-03 03:05 ("do all of these")
+        # Malformed replies and forced demo failures are always retried.
+        self._transient = tuple(base) + (MalformedResponse, SimulatedFailure)
+        self._fail_at = fail_at if fail_at is not None else _env_int("MOCKME_FAIL_AT", 1)
+        self._fail_times = (
+            fail_times if fail_times is not None else _env_int("MOCKME_FAIL_TIMES", 0)
         )
+        self._fail_kind = fail_kind or os.environ.get("MOCKME_FAIL_KIND", "timeout")
+        self._attempts_made = 0
         self._sleep = sleep
         self._clock = clock
         self._failures_path = Path(failures_path)
@@ -86,6 +132,16 @@ class LLMClient:
             if elapsed < self._min_delay:
                 self._sleep(self._min_delay - elapsed)
         self._last_call = self._clock()
+
+    # AI-assisted: Claude (claude.ai), 2026-12-03. Prompt: see AI_CITATIONS.md, entry 2026-12-03 03:05 ("do all of these")
+    def _maybe_force_failure(self) -> None:
+        """Fail on purpose when the demo environment variables say so."""
+        self._attempts_made += 1
+        n = self._attempts_made
+        if self._fail_at <= n < self._fail_at + self._fail_times:
+            if self._fail_kind == "malformed":
+                raise MalformedResponse("forced empty response (demo)")
+            raise SimulatedFailure("forced timeout (demo)")
 
     def _record_failure(self, session_id: str, error: str, attempts: int) -> None:
         self._failures_path.parent.mkdir(parents=True, exist_ok=True)
@@ -104,6 +160,7 @@ class LLMClient:
         for attempt in range(1, MAX_ATTEMPTS + 1):
             self._wait_for_rate_limit()
             try:
+                self._maybe_force_failure()
                 text = self._send(self.model, messages, temperature)
                 return LLMResult(ok=True, text=text)
             except self._transient as exc:

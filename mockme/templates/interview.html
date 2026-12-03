@@ -1,0 +1,251 @@
+{# AI-assisted: Claude (claude.ai), 2026-12-03. Prompt: see AI_CITATIONS.md, entry 2026-12-03 03:05 ("do all of these") #}
+{# AI-assisted: Claude Code, 2026-12-03. Prompt: "the app and everything needs to be fully done with all promised features and details and frontend. may check mock-me-1 frontend for reference" #}
+{#
+  Proposal, User Interface Specification > Interview page: a single centered
+  column, one question at a time, a progress indicator, the question in large
+  type, a text area and a submit button. No back button and no editing of a
+  submitted answer. After the last answer, a waiting state while the judge
+  runs, then the feedback replaces the question area, with a button below it
+  that starts a new session. The page states that it is a practice tool.
+#}
+{% extends "base.html" %}
+{% block title %}Interview{% endblock %}
+{% block content %}
+<style>
+  .col { max-width: 760px; margin: 0 auto; }
+  .honest { font-size: 14px; color: var(--muted); border-left: 3px solid var(--accent); padding: 2px 0 2px 14px; margin: 0 0 16px; }
+  .honest strong { color: var(--ink); }
+  details.consent { font-size: 14px; margin-bottom: 22px; }
+  details.consent summary { cursor: pointer; color: var(--text); }
+  details.consent ul { margin: 8px 0 0; padding-left: 20px; color: var(--muted); }
+  .progress-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; flex-wrap: wrap; }
+  .progress-label { font-weight: 600; color: var(--ink); font-size: 14px; }
+  .steps { display: flex; gap: 4px; flex: 1; min-width: 80px; }
+  .steps i { flex: 1; height: 4px; border-radius: 2px; background: rgba(255,255,255,.10); }
+  .steps i.done { background: var(--accent); } .steps i.now { background: rgba(165,205,254,.45); }
+  .timer { font-family: var(--mono); font-size: 13px; color: var(--ink); border: 1px solid var(--line-strong);
+           border-radius: 999px; padding: 2px 11px; }
+  .timer.idle { color: var(--muted); } .timer.over { color: var(--medium); border-color: rgba(250,204,21,.4); }
+  .qmeta { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+  .diff { font-size: 12px; font-weight: 600; text-transform: capitalize; }
+  .qtext { font-size: 20px; line-height: 1.6; color: var(--ink); margin: 0; }
+  #answer { min-height: 340px; resize: vertical; font-family: var(--mono); font-size: 13.5px; line-height: 1.65;
+            tab-size: 4; background: #161412; margin-top: 18px; }
+  .editor-foot { display: flex; justify-content: space-between; gap: 12px; margin-top: 6px; }
+  .actions { display: flex; align-items: center; gap: 12px; margin-top: 14px; flex-wrap: wrap; }
+  .actions .push { margin-left: auto; }
+  .waiting { text-align: center; padding: 48px 20px; }
+  .waiting p { margin: 6px 0; }
+  .fb-head { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+  .fb-head h2 { margin: 0; font-size: 18px; }
+  #feedback { font-size: 15.5px; line-height: 1.7; }
+  .inline-err { color: var(--bad); font-size: 14px; }
+</style>
+
+<div class="col">
+  <h1>Written mock interview</h1>
+  <p class="honest">
+    <strong>This is a practice tool, not a real interview,</strong> and it can't predict how you'll do in one.
+    {% if accuracy.weakness_sessions %}
+    In testing on simulated candidates, its judge named the planted weakness in
+    {{ accuracy.hits }} of {{ accuracy.weakness_sessions }} sessions and named a weakness that wasn't there in
+    {{ accuracy.false_alarms }} of {{ accuracy.false_alarm_opportunities }} checks.
+    {% else %}
+    Its accuracy hasn't been measured yet.
+    {% endif %}
+    <a href="/dashboard">See the results</a> before deciding how much weight to give the feedback.
+  </p>
+
+  <details class="consent">
+    <summary>What happens to your answers</summary>
+    <ul>
+      <li>Your answers and the feedback are saved on this computer only, and never added to the project's code or report.</li>
+      <li>To write feedback, your answers (not your name) are sent to OpenAI's API.</li>
+      <li>If you're helping with user testing, your answers are deleted after the session notes are written.</li>
+    </ul>
+  </details>
+
+  <section class="card" id="stage" data-seed="{{ seed if seed is not none else '' }}">
+    {# Question area. Replaced by the waiting state, then by the feedback. #}
+    <div id="question-area">
+      <div class="progress-row">
+        <span class="progress-label" id="progress">Question 1 of {{ questions | length }}</span>
+        <span class="steps" aria-hidden="true">{% for q in questions %}<i class="{{ 'now' if loop.first }}"></i>{% endfor %}</span>
+        <span class="timer idle" id="timer" title="About 30 minutes for the session. Starts when you begin typing; nothing stops at zero.">{{ minutes }}:00</span>
+      </div>
+      <div id="question" data-id="{{ question.id }}">
+        <div class="qmeta">
+          <span class="diff diff-{{ question.difficulty }}" id="q-diff">{{ question.difficulty }}</span>
+          <span class="chip" id="q-source">{{ question.source }}</span>
+        </div>
+        <p class="qtext" id="q-text">{{ question.text }}</p>
+      </div>
+      <textarea id="answer" spellcheck="false" aria-label="Your answer"
+        placeholder="Explain your approach, give the time and space complexity, and write the code."></textarea>
+      <div class="editor-foot small faint">
+        <span id="draft-status">Your draft is kept in this browser until you submit.</span>
+        <span id="count">0 characters</span>
+      </div>
+      <details style="margin-top:12px">
+        <summary class="muted small" style="cursor:pointer">Use your own OpenAI key (optional)</summary>
+        <input type="password" id="key" autocomplete="off" placeholder="sk-..." style="margin-top:8px">
+        <div class="faint small" style="margin-top:4px">Used for this session only. It is never saved.</div>
+      </details>
+      <div class="actions">
+        <button id="submit">Submit answer</button>
+        <span id="status" class="inline-err" aria-live="polite"></span>
+        <a class="push small" href="/" id="restart">Start a new session</a>
+      </div>
+      <p class="faint small" style="margin:10px 0 0">Once you submit an answer you can't go back and change it, just like a real interview.</p>
+    </div>
+
+    <div id="waiting" class="waiting hidden" aria-live="polite">
+      <h2>The judge is reading your answers</h2>
+      <p class="muted">This usually takes under a minute. Your answers are already saved.</p>
+    </div>
+
+    <div id="error-card" class="hidden" role="alert">
+      <div class="error" id="error-text"></div>
+      <div class="actions"><button id="retry">Try again</button></div>
+    </div>
+
+    <div id="feedback-card" class="hidden">
+      <div class="fb-head"><h2>Feedback</h2><span class="chip accent" id="elapsed"></span></div>
+      <div id="feedback" class="md"></div>
+      <p class="faint small" style="margin:16px 0 0">Written by an AI judge. <a href="/dashboard">See how often it's right.</a></p>
+      <div class="actions"><a class="btn" href="/">Start a new session</a>
+        <button class="secondary" id="copy">Copy feedback</button></div>
+    </div>
+  </section>
+
+  <section class="card hidden" id="notes-card">
+    <h2>Tester notes</h2>
+    <p class="muted small" style="margin-top:0">What was confusing, slow, or missing? Did the feedback feel accurate to you? Notes are saved on this computer only.</p>
+    <textarea id="notes" style="min-height:110px"></textarea>
+    <div class="actions"><button class="secondary" id="save-notes">Save notes</button>
+    <span id="notes-status" class="muted small" aria-live="polite"></span></div>
+  </section>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const QUESTIONS = {{ questions | tojson }};
+const SEED = $("stage").dataset.seed ? Number($("stage").dataset.seed) : null;
+const LIMIT_S = {{ minutes }} * 60;
+const answers = [];
+let index = 0, sessionId = null, startedAt = null, tick = null, finishedAt = null;
+
+// Drafts are a per-browser convenience, so every storage access is guarded.
+function store(fn) { try { return fn(window.localStorage); } catch (e) { return null; } }
+const draftKey = () => "mockme.draft." + QUESTIONS[index].id;
+
+function fmt(s) { return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
+function updateTimer() {
+  const left = LIMIT_S - Math.floor((Date.now() - startedAt) / 1000);
+  $("timer").textContent = left >= 0 ? fmt(left) : fmt(-left) + " over";
+  $("timer").classList.toggle("over", left < 0);
+}
+function startTimer() {
+  if (startedAt) return;
+  startedAt = Date.now(); $("timer").classList.remove("idle");
+  tick = setInterval(updateTimer, 1000); updateTimer();
+}
+function updateCount() {
+  const n = $("answer").value.length;
+  $("count").textContent = n.toLocaleString() + " character" + (n === 1 ? "" : "s");
+}
+function showQuestion() {
+  const q = QUESTIONS[index], last = index === QUESTIONS.length - 1;
+  $("question").dataset.id = q.id;
+  $("q-text").textContent = q.text;
+  $("q-source").textContent = q.source;
+  $("q-diff").textContent = q.difficulty;
+  $("q-diff").className = "diff diff-" + q.difficulty;
+  $("progress").textContent = "Question " + (index + 1) + " of " + QUESTIONS.length;
+  document.querySelectorAll(".steps i").forEach((el, i) => { el.className = i < index ? "done" : i === index ? "now" : ""; });
+  $("submit").textContent = last ? "Submit answer" : "Submit and continue";
+  const draft = store((s) => s.getItem(draftKey()));
+  $("answer").value = draft || "";
+  $("draft-status").textContent = draft ? "Restored your draft for this question." : "Your draft is kept in this browser until you submit.";
+  updateCount();
+}
+showQuestion();
+
+let saveTimer = null;
+$("answer").addEventListener("input", () => {
+  startTimer(); updateCount(); $("status").textContent = "";
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    store((s) => s.setItem(draftKey(), $("answer").value));
+    $("draft-status").textContent = "Draft saved in this browser.";
+  }, 400);
+});
+// Tab indents inside the answer; Shift+Tab removes up to four leading spaces.
+$("answer").addEventListener("keydown", (e) => {
+  if (e.key !== "Tab") return;
+  e.preventDefault();
+  const ta = e.target, start = ta.selectionStart, v = ta.value;
+  if (e.shiftKey) {
+    const ls = v.lastIndexOf("\n", start - 1) + 1;
+    const strip = v.slice(ls, ls + 4).match(/^ {1,4}/);
+    if (strip) { ta.setRangeText("", ls, ls + strip[0].length, "end"); ta.selectionStart = ta.selectionEnd = Math.max(ls, start - strip[0].length); }
+  } else {
+    ta.setRangeText("    ", start, ta.selectionEnd, "end");
+  }
+  ta.dispatchEvent(new Event("input"));
+});
+
+function show(which) {
+  for (const id of ["question-area", "waiting", "error-card", "feedback-card"]) $(id).classList.toggle("hidden", id !== which);
+}
+async function judge(url, payload) {
+  show("waiting");
+  try {
+    const res = await fetch(url, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(payload)});
+    const data = await res.json().catch(() => ({}));
+    if (data.session_id) sessionId = data.session_id;
+    if (res.ok) {
+      $("feedback").innerHTML = renderMd(data.feedback);
+      $("feedback").dataset.raw = data.feedback;
+      $("elapsed").textContent = startedAt
+        ? "Answered in " + Math.max(1, Math.round((finishedAt - startedAt) / 60000)) + " min" : "Answered";
+      show("feedback-card");
+      $("notes-card").classList.remove("hidden");
+      return;
+    }
+    $("error-text").textContent = data.error || "Something went wrong. Try again.";
+  } catch (e) {
+    $("error-text").textContent = "Couldn't reach the MockMe server. Check that it's running, then try again.";
+  }
+  show("error-card");
+}
+function submitAll() {
+  return judge("/api/answer", {turns: answers, seed: SEED, api_key: $("key").value});
+}
+$("submit").onclick = () => {
+  const text = $("answer").value.trim();
+  if (!text) { $("status").textContent = "Write an answer before submitting."; $("answer").focus(); return; }
+  answers.push({question_id: QUESTIONS[index].id, answer: text});
+  store((s) => s.removeItem(draftKey()));
+  if (index < QUESTIONS.length - 1) {
+    index += 1; showQuestion(); $("answer").focus(); window.scrollTo(0, 0);
+    return;
+  }
+  clearInterval(tick); finishedAt = Date.now();
+  submitAll();
+};
+$("retry").onclick = () => sessionId
+  ? judge("/api/retry/" + sessionId, {api_key: $("key").value})
+  : submitAll();
+$("copy").onclick = async () => {
+  try { await navigator.clipboard.writeText($("feedback").dataset.raw || ""); $("copy").textContent = "Copied"; }
+  catch (e) { $("copy").textContent = "Couldn't copy"; }
+  setTimeout(() => { $("copy").textContent = "Copy feedback"; }, 1500);
+};
+$("save-notes").onclick = async () => {
+  const res = await fetch("/api/notes/" + sessionId, {method: "POST",
+    headers: {"Content-Type": "application/json"}, body: JSON.stringify({notes: $("notes").value})});
+  $("notes-status").textContent = res.ok ? "Saved. Thank you." : "Couldn't save. Add some text and try again.";
+};
+</script>
+{% endblock %}

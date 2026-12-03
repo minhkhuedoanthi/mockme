@@ -9,7 +9,7 @@
       "false_alarm_opportunities": 9,
       "false_alarm_rate": 0.2222222222222222,
       "labeled": 4,
-      "verified": 0
+      "verified": 4
     },
     "baseline": {
       "hits": 0,
@@ -19,7 +19,7 @@
       "false_alarm_opportunities": 9,
       "false_alarm_rate": 0.1111111111111111,
       "labeled": 4,
-      "verified": 0
+      "verified": 4
     }
   }
 }

@@ -48,6 +48,38 @@ def compute(labels):
     return out
 
 
+# AI-assisted: Claude (claude.ai), 2026-12-03. Prompt: see AI_CITATIONS.md, entry 2026-12-03 03:05 ("do all of these")
+PROFILES = WEAKNESSES + ["control"]
+
+
+def compute_by_profile(labels):
+    """Per planted profile and judge: how often each weakness was named, plus
+    hits and false alarms. Summed over profiles, these match compute()."""
+    out = {}
+    for profile in PROFILES:
+        entries = [e for e in labels.values() if e["profile_id"] == profile]
+        planted = profile if profile in WEAKNESSES else None
+        others = [w for w in WEAKNESSES if w != planted]
+        out[profile] = {}
+        for judge in JUDGES:
+            labs = [e[judge] for e in entries if judge in e]
+            n = len(labs)
+            named = {w: sum(w in lab["named"] for lab in labs) for w in WEAKNESSES}
+            hits = named[planted] if planted else None
+            fa = sum(named[w] for w in others)
+            out[profile][judge] = {
+                "sessions": n,
+                "verified": sum(bool(lab.get("verified")) for lab in labs),
+                "named": named,
+                "hits": hits,
+                "hit_rate": hits / n if planted and n else None,
+                "false_alarms": fa,
+                "false_alarm_opportunities": n * len(others),
+                "false_alarm_rate": fa / (n * len(others)) if n else None,
+            }
+    return out
+
+
 def fmt(n, d):
     return f"{n}/{d} ({100 * n / d:.0f}%)" if d else "n/a"
 
@@ -82,8 +114,20 @@ def main(argv=None):
         cells = [",".join(SHORT[w] for w in entry.get(j, {}).get("named", [])) or "-" for j in JUDGES]
         print(f"{entry['profile_id']:20}{cells[0]:>16}{cells[1]:>16}")
 
+    # AI-assisted: Claude (claude.ai), 2026-12-03. Prompt: see AI_CITATIONS.md, entry 2026-12-03 03:05 ("do all of these")
+    by_profile = compute_by_profile(labels)
+    print("\nPer profile")
+    print(f"{'profile':20}{'designed hit':>14}{'baseline hit':>14}{'designed FA':>14}{'baseline FA':>14}")
+    for profile, r in by_profile.items():
+        d, b = r["designed"], r["baseline"]
+        hit = lambda x: fmt(x["hits"], x["sessions"]) if x["hits"] is not None else "-"
+        print(f"{profile:20}{hit(d):>14}{hit(b):>14}"
+              f"{fmt(d['false_alarms'], d['false_alarm_opportunities']):>14}"
+              f"{fmt(b['false_alarms'], b['false_alarm_opportunities']):>14}")
+
     out = RESULTS_DIR / f"{args.batch_id}.metrics.json"
-    out.write_text(json.dumps({"batch_id": args.batch_id, "metrics": m}, indent=2))
+    out.write_text(json.dumps(
+        {"batch_id": args.batch_id, "metrics": m, "by_profile": by_profile}, indent=2))
     print(f"\nWrote {out}")
 
 

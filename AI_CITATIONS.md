@@ -119,3 +119,44 @@ Prompt:
 generate these for now
 ```
 What it did: Wrote a hand-labeling CLI that pre-fills matcher suggestions (profile hidden, sessions shuffled, saves after each label) and a metrics script that computes hit rate and false alarm rate per HIT_CRITERIA.md for the designed judge vs the baseline. No tests yet.
+
+## 2026-11-12 15:29
+Tool: Claude (claude.ai)
+Files: none in repo (Checkpoint 3 slide deck and talk script)
+Prompt: "can you make a short slide deck, with things changed since checkpoint 2, what it means for mock-me, and a script for talking?"
+What it did: Built a 6-slide Checkpoint 3 deck with speaker notes and a talk script from PROGRESS.md, git log, and the results of the labeling and metrics scripts.
+
+## 2026-11-12 22:21
+Tool: Claude (claude.ai)
+Files: none in repo (weekly progress report, week of Nov 9)
+Prompt: "nice. write the weekly report for me"
+What it did: Drafted the weekly progress report from git log, PROGRESS.md, and the results and labels files.
+
+## 2026-12-03 03:05
+Tool: Claude (claude.ai)
+Files: mockme/llm.py, mockme/metrics.py, mockme/app.py, mockme/templates/base.html, mockme/templates/interview.html, mockme/templates/dashboard.html, tests/test_llm.py, tests/test_metrics.py, tests/test_app.py, README.md, PROGRESS.md
+Prompt:
+```
+do all of these
+```
+Context: a reply to Claude's list of what was left for Checkpoint 4 and the final report (malformed-response handling, a dashboard with a per-profile breakdown, the interview screen, the weekly report, slides, the final report, and emails).
+What it did: Added malformed-reply handling (empty, cut off, refusal) and environment-variable forced failures for the demo to the API wrapper. Added a per-profile breakdown to the metrics script. Built the Flask app with the interview screen (saves the answer before judging, error card with Try again, optional per-request API key that is never saved, tester notes) and the dashboard (overall and per-profile, designed vs baseline). Added 20 tests (61 pass). Updated the README and PROGRESS.md.
+
+## 2026-12-03 03:05 (documents)
+Tool: Claude (claude.ai)
+Files: none in repo (weekly progress report draft, Checkpoint 4 slides and talk script, final report draft, email drafts, tester recruiting message and notes template)
+Prompt:
+```
+do all of these
+```
+What it did: Drafted each document from PROGRESS.md, git log, HIT_CRITERIA.md, the labels and metrics files, and the filed proposal's checkpoint text.
+
+## 2026-12-03 03:19
+Tool: Claude Code
+Files: mockme/app.py, mockme/templates/base.html, mockme/templates/interview.html, mockme/templates/dashboard.html, tests/test_app.py, README.md, PROGRESS.md
+Prompt:
+```
+check the above and if not done, do it. the app and everything needs to be fully done with all promised features and details and frontend. may check mock-me-1 frontend for reference
+```
+Context: "the above" was an older status list saying malformed responses weren't caught and the dashboard wasn't built. Both already existed.
+What it did: Checked the app against the proposal's User Interface Specification and Ethics sections and added what was missing. Interview page: one question at a time with progress, no editing after submit, waiting state, feedback replacing the question area, new-session button, practice-tool statement with measured accuracy, and a note for testers about where answers go. Results page: plain-language explanation, judge-by-profile table with session counts, per-session answer and side-by-side feedback, and batch labeling status. Restyled both pages with the mock-me-1 color palette, without animation. Added 5 tests (66 pass).

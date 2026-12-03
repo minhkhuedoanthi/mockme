@@ -1,0 +1,259 @@
+{# AI-assisted: Claude (claude.ai), 2026-12-03. Prompt: see AI_CITATIONS.md, entry 2026-12-03 03:05 ("do all of these") #}
+{# AI-assisted: Claude Code, 2026-12-03. Prompt: "the app and everything needs to be fully done with all promised features and details and frontend. may check mock-me-1 frontend for reference" #}
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% set wname = {"no_assumptions": "Doesn't state assumptions", "rambling": "Rambles", "ignores_edge_cases": "Ignores edge cases"} %}
+{% set jname = {"designed": "Designed judge", "baseline": "Baseline judge"} %}
+{% macro pct(n, d) %}{% if d %}{{ (100 * n / d) | round | int }}%{% else %}–{% endif %}{% endmacro %}
+{% macro frac(n, d) %}{% if d %}{{ n }}/{{ d }} <span class="muted">({{ (100 * n / d) | round | int }}%)</span>{% else %}<span class="muted">no data</span>{% endif %}{% endmacro %}
+{% macro meter(n, d, judge) %}<div class="meter"><div class="fill {{ judge }}" style="width:{{ (100 * n / d) if d else 0 }}%"></div></div>{% endmacro %}
+{% block content %}
+<style>
+  .tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+  .tile { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; }
+  .tile .v { font-size: 28px; font-weight: 700; color: var(--ink); letter-spacing: -.02em; line-height: 1.1; margin-top: 6px; }
+  .tile .d { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .grid2 > .card { margin-bottom: 0; }
+  .meter { height: 8px; background: rgba(255,255,255,.07); border-radius: 999px; overflow: hidden; margin: 6px 0 14px; }
+  .fill { height: 100%; border-radius: 999px; }
+  .fill.designed { background: var(--designed); } .fill.baseline { background: var(--baseline); }
+  .rate { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .big { font-size: 22px; font-weight: 700; color: var(--ink); }
+  .head-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 18px; }
+  .head-row form { margin-left: auto; min-width: 280px; }
+  .key { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
+  .key i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-left: 10px; }
+  .tablewrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  .profile table { table-layout: fixed; }
+  .profile th:first-child { width: 40%; }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; font-size: 14px; }
+  th { font-weight: 600; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+  tr:last-child td { border-bottom: 0; }
+  tr.planted td { background: var(--planted); }
+  td .meter { margin: 6px 0 0; height: 5px; }
+  .profile h2 { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .section-title { margin: 30px 0 12px; display: flex; align-items: baseline; gap: 10px; }
+  .section-title h2 { margin: 0; font-size: 18px; }
+  .num { font-variant-numeric: tabular-nums; }
+  details.sess { border: 1px solid var(--line); border-radius: 12px; margin-bottom: 10px; background: var(--card); }
+  details.sess > summary { list-style: none; cursor: pointer; padding: 12px 16px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  details.sess > summary::-webkit-details-marker { display: none; }
+  details.sess > summary::before { content: "›"; color: var(--muted); font-size: 18px; line-height: 1; }
+  details.sess[open] > summary::before { transform: rotate(90deg); }
+  details.sess[open] > summary { border-bottom: 1px solid var(--line); }
+  .sess .body { padding: 16px; }
+  .sess .who { font-weight: 600; color: var(--ink); }
+  .sess .right { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; }
+  .fbgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+  .fbcol { border: 1px solid var(--line); border-radius: 12px; padding: 14px; background: rgba(255,255,255,.02); font-size: 14px; }
+  .fbcol h3 { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .dot { width: 9px; height: 9px; border-radius: 3px; display: inline-block; }
+  .answer { max-height: 280px; overflow: auto; white-space: pre-wrap; margin: 8px 0 0; }
+  .filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  .filters button { padding: 5px 12px; font-size: 13px; }
+  .filters button.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+  @media (max-width: 900px) {
+    .tiles { grid-template-columns: 1fr 1fr; } .grid2, .fbgrid { grid-template-columns: 1fr; }
+    .head-row form { margin-left: 0; width: 100%; }
+  }
+</style>
+
+{% set unlabeled = batch_rows | sum(attribute='complete') - batch_rows | sum(attribute='labeled') %}
+<div class="head-row">
+  <div>
+    <h1>Results</h1>
+    <div class="muted">
+      {{ sessions }} sessions labeled.
+      <span class="key"><i style="background:var(--designed)"></i>Designed judge<i style="background:var(--baseline)"></i>Baseline judge</span>
+    </div>
+  </div>
+  <form method="get">
+    <label class="eyebrow" for="batch">Show</label>
+    <select name="batch" id="batch" onchange="this.form.submit()" style="margin-top:6px">
+      <option value="all" {{ 'selected' if chosen == 'all' }}>All labeled batches</option>
+      {% for b in batches %}<option value="{{ b }}" {{ 'selected' if chosen == b }}>{{ b }}</option>{% endfor %}
+    </select>
+  </form>
+</div>
+
+<div class="tiles">
+  <div class="tile"><div class="eyebrow">Designed hit rate</div>
+    <div class="v num">{{ pct(overall.designed.hits, overall.designed.weakness_sessions) }}</div>
+    <div class="d">Baseline {{ pct(overall.baseline.hits, overall.baseline.weakness_sessions) }}</div></div>
+  <div class="tile"><div class="eyebrow">Designed false alarms</div>
+    <div class="v num">{{ pct(overall.designed.false_alarms, overall.designed.false_alarm_opportunities) }}</div>
+    <div class="d">Baseline {{ pct(overall.baseline.false_alarms, overall.baseline.false_alarm_opportunities) }}. Lower is better.</div></div>
+  <div class="tile"><div class="eyebrow">Simulated sessions</div>
+    <div class="v num">{{ batch_rows | sum(attribute='complete') }}</div>
+    <div class="d">{{ batch_rows | length }} batch{{ '' if batch_rows | length == 1 else 'es' }}, {{ unlabeled }} not labeled yet</div></div>
+  <div class="tile"><div class="eyebrow">Tester answers</div>
+    <div class="v num">{{ human.answers }}</div>
+    <div class="d">{{ human.judged }} with feedback, {{ human.notes }} note{{ '' if human.notes == 1 else 's' }}</div></div>
+</div>
+
+{% set counts = by_profile.values() | map(attribute='designed') | map(attribute='sessions') | list %}
+{% if sessions == 0 %}
+  <div class="notice">No labeled sessions yet. Run <code>python -m mockme.label &lt;batch_id&gt;</code>.</div>
+{% else %}
+  {% if counts | min < 5 %}
+  <div class="notice">Small sample: {% if counts | min == counts | max %}{{ counts | min }} session{{ '' if counts | min == 1 else 's' }}{% else %}{{ counts | min }} to {{ counts | max }} sessions{% endif %} per profile. A few more sessions could change these numbers a lot.</div>
+  {% endif %}
+  {% for j in judges %}{% if overall[j].verified < overall[j].labeled %}
+  <div class="notice">{{ overall[j].labeled - overall[j].verified }} of the {{ jname[j] | lower }}'s labels are matcher suggestions that haven't been checked by hand.</div>
+  {% endif %}{% endfor %}
+{% endif %}
+
+<div class="card">
+  <h2>What these numbers mean</h2>
+  <p style="margin:0 0 10px">Each simulated candidate was told to show one weakness: not stating assumptions, rambling, or ignoring edge cases. A fourth group, the control, was told to answer well. The judge never sees which weakness was planted. A person then read every piece of feedback and marked which weaknesses it named.</p>
+  <p style="margin:0 0 10px"><strong>Hit rate</strong> is how often the feedback named the weakness that was actually planted. Higher is better.
+  <strong>False alarm rate</strong> is how often it named a weakness that wasn't planted, out of every chance it had to. Lower is better.</p>
+  <p style="margin:0" class="muted">The <strong>designed judge</strong> is the one the interview page uses. The <strong>baseline judge</strong> gets a one-line prompt and is here for comparison. Rules for what counts: <code>HIT_CRITERIA.md</code>.</p>
+</div>
+
+<div class="card tablewrap" style="padding:8px 12px">
+  <table>
+    <tr><th>Judge</th><th>Profile</th><th class="num">Sessions</th><th class="num">Hit rate</th><th class="num">False alarm rate</th></tr>
+    {% for j in judges %}
+    {% for p, r in by_profile.items() %}
+    <tr>
+      <td>{% if loop.first %}<span class="dot" style="background:var(--{{ j }})"></span> {{ jname[j] }}{% endif %}</td>
+      <td>{{ profile_names.get(p, p) }}</td>
+      <td class="num">{{ r[j].sessions }}</td>
+      <td class="num">{% if p == "control" %}<span class="muted">nothing planted</span>{% else %}{{ frac(r[j].hits, r[j].sessions) }}{% endif %}</td>
+      <td class="num">{{ frac(r[j].false_alarms, r[j].false_alarm_opportunities) }}</td>
+    </tr>
+    {% endfor %}
+    <tr style="background:rgba(255,255,255,.03)">
+      <td></td><td><strong>All profiles</strong></td>
+      <td class="num">{{ overall[j].labeled }}</td>
+      <td class="num"><strong>{{ frac(overall[j].hits, overall[j].weakness_sessions) }}</strong></td>
+      <td class="num"><strong>{{ frac(overall[j].false_alarms, overall[j].false_alarm_opportunities) }}</strong></td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+
+<div class="grid2">
+  <div class="card">
+    <h2>Hit rate</h2>
+    <p class="muted small" style="margin-top:0">The judge names the weakness that was planted.</p>
+    {% for j in judges %}
+      <div class="rate"><span>{{ jname[j] }}</span><span class="big num">{{ frac(overall[j].hits, overall[j].weakness_sessions) }}</span></div>
+      {{ meter(overall[j].hits, overall[j].weakness_sessions, j) }}
+    {% endfor %}
+  </div>
+  <div class="card">
+    <h2>False alarm rate</h2>
+    <p class="muted small" style="margin-top:0">The judge names a weakness that wasn't planted. Lower is better.</p>
+    {% for j in judges %}
+      <div class="rate"><span>{{ jname[j] }}</span><span class="big num">{{ frac(overall[j].false_alarms, overall[j].false_alarm_opportunities) }}</span></div>
+      {{ meter(overall[j].false_alarms, overall[j].false_alarm_opportunities, j) }}
+    {% endfor %}
+  </div>
+</div>
+
+<div class="section-title"><h2>By profile</h2><span class="muted small">Planted weakness rows are highlighted.</span></div>
+<div class="profiles">
+{% for p, r in by_profile.items() %}
+<div class="card profile">
+  <h2>{{ profile_names.get(p, p) }}
+    {% if p == "control" %}<span class="chip">control, nothing planted</span>{% else %}<span class="chip planted">planted</span>{% endif %}
+  </h2>
+  <p class="muted small" style="margin-top:0">{{ r.designed.sessions }} session{{ '' if r.designed.sessions == 1 else 's' }}. Each row shows how many of them got feedback naming that weakness.</p>
+  <div class="tablewrap"><table>
+    <tr><th>Weakness named in feedback</th>{% for j in judges %}<th>{{ jname[j] }}</th>{% endfor %}</tr>
+    {% for w in weaknesses %}
+    <tr class="{{ 'planted' if w == p }}">
+      <td>{{ wname[w] }}{% if w == p %} <span class="chip planted">planted</span>{% endif %}</td>
+      {% for j in judges %}
+      <td class="num">{{ frac(r[j].named[w], r[j].sessions) }}{{ meter(r[j].named[w], r[j].sessions, j) }}</td>
+      {% endfor %}
+    </tr>
+    {% endfor %}
+  </table></div>
+  <p class="small" style="margin:12px 0 0">
+    {% if p != "control" %}Hits: designed {{ frac(r.designed.hits, r.designed.sessions) }}, baseline {{ frac(r.baseline.hits, r.baseline.sessions) }}. {% endif %}
+    False alarms: designed {{ frac(r.designed.false_alarms, r.designed.false_alarm_opportunities) }}, baseline {{ frac(r.baseline.false_alarms, r.baseline.false_alarm_opportunities) }}.
+  </p>
+</div>
+{% endfor %}
+</div>
+
+<div class="section-title"><h2>Sessions</h2><span class="muted small">Open a session to read the candidate's answer and both judges' feedback side by side.</span></div>
+{% if session_rows %}
+<div class="filters" role="group" aria-label="Filter sessions by profile">
+  <button class="secondary on" data-filter="all">All</button>
+  {% for p in by_profile %}<button class="secondary" data-filter="{{ p }}">{{ profile_names.get(p, p) }}</button>{% endfor %}
+</div>
+{% for s in session_rows %}
+<details class="sess" data-profile="{{ s.profile_id }}">
+  <summary>
+    <span class="who">{{ profile_names.get(s.profile_id, s.profile_id) }}</span>
+    <span class="muted small">{{ s.question }}</span>
+    <span class="right">
+      {% for j in judges %}
+        {% set named = s.named[j] %}
+        {% if s.profile_id != "control" and s.profile_id in named %}<span class="chip good">{{ j }}: hit</span>
+        {% elif s.profile_id != "control" %}<span class="chip">{{ j }}: miss</span>{% endif %}
+        {% set fa = named | reject("equalto", s.profile_id) | list | length %}
+        {% if fa %}<span class="chip bad">{{ j }}: {{ fa }} false alarm{{ '' if fa == 1 else 's' }}</span>{% endif %}
+      {% endfor %}
+      {% if not s.verified %}<span class="chip planted">not hand-checked</span>{% endif %}
+    </span>
+  </summary>
+  <div class="body">
+    <div class="eyebrow">Candidate answer <span class="faint" style="text-transform:none;letter-spacing:0;font-weight:400">· {{ s.session_id }} · {{ s.batch_id }}</span></div>
+    {% if s.answer %}<pre class="answer">{{ s.answer }}</pre>{% else %}<p class="muted small">Transcript file not found.</p>{% endif %}
+    <div class="fbgrid">
+      {% for j in judges %}
+      <div class="fbcol">
+        <h3><span class="dot" style="background:var(--{{ j }})"></span>{{ jname[j] }}
+          {% for w in s.named[j] %}<span class="chip {{ 'good' if w == s.profile_id else 'bad' }}">{{ wname[w] }}</span>{% endfor %}
+          {% if not s.named[j] %}<span class="chip">names nothing</span>{% endif %}
+        </h3>
+        <div data-md>{{ s.feedback[j] }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</details>
+{% endfor %}
+{% else %}
+<div class="card muted">No labeled sessions to show.</div>
+{% endif %}
+
+<div class="section-title"><h2>Batches</h2><span class="muted small">Every batch run, and how much of it is labeled.</span></div>
+<div class="card tablewrap" style="padding:8px 12px">
+  <table>
+    <tr><th>Batch</th><th>Date</th><th>Model</th><th class="num">Sessions</th><th class="num">Failed</th><th>Labeled</th></tr>
+    {% for b in batch_rows %}
+    <tr>
+      <td style="white-space:nowrap"><code>{{ b.batch_id }}</code></td>
+      <td class="muted" style="white-space:nowrap">{{ b.created }}</td>
+      <td class="muted">{{ b.model }}</td>
+      <td class="num">{{ b.complete }}</td>
+      <td class="num {{ 'muted' if not b.failed }}">{{ b.failed }}</td>
+      <td>
+        {% if b.complete and b.labeled == b.complete %}<span class="chip good">{{ b.labeled }}/{{ b.complete }} labeled</span>
+        {% elif b.labeled %}<span class="chip planted">{{ b.labeled }}/{{ b.complete }} labeled</span>
+        {% else %}<span class="chip">not labeled</span>
+          <div class="faint small" style="margin-top:4px">Label with <code style="white-space:nowrap">python -m mockme.label {{ b.batch_id }}</code></div>{% endif %}
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="6" class="muted">No batches yet. Run <code>python -m mockme.batch --sessions 4</code>.</td></tr>
+    {% endfor %}
+  </table>
+</div>
+
+<script>
+document.querySelectorAll(".filters button").forEach((b) => b.onclick = () => {
+  document.querySelectorAll(".filters button").forEach((x) => x.classList.toggle("on", x === b));
+  const f = b.dataset.filter;
+  document.querySelectorAll("details.sess").forEach((d) => d.classList.toggle("hidden", f !== "all" && d.dataset.profile !== f));
+});
+</script>
+{% endblock %}

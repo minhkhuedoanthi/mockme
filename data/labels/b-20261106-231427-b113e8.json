@@ -13,7 +13,7 @@
           "no_assumptions",
           "ignores_edge_cases"
         ],
-        "verified": false
+        "verified": true
       },
       "baseline": {
         "named": [
@@ -22,7 +22,7 @@
         "suggested": [
           "ignores_edge_cases"
         ],
-        "verified": false
+        "verified": true
       }
     },
     "s-20261106-231427-8da0c4": {
@@ -30,12 +30,12 @@
       "designed": {
         "named": [],
         "suggested": [],
-        "verified": false
+        "verified": true
       },
       "baseline": {
         "named": [],
         "suggested": [],
-        "verified": false
+        "verified": true
       }
     },
     "s-20261106-231427-1e3a8d": {
@@ -43,12 +43,12 @@
       "designed": {
         "named": [],
         "suggested": [],
-        "verified": false
+        "verified": true
       },
       "baseline": {
         "named": [],
         "suggested": [],
-        "verified": false
+        "verified": true
       }
     },
     "s-20261106-231427-04dff7": {
@@ -60,12 +60,12 @@
         "suggested": [
           "ignores_edge_cases"
         ],
-        "verified": false
+        "verified": true
       },
       "baseline": {
         "named": [],
         "suggested": [],
-        "verified": false
+        "verified": true
       }
     }
   }
