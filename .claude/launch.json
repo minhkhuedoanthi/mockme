@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "mockme-demo-fail",
+      "runtimeExecutable": "env",
+      "runtimeArgs": ["MOCKME_FAIL_TIMES=4", ".venv/bin/python", "-m", "mockme.app"],
+      "port": 5050
+    }
+  ]
+}
