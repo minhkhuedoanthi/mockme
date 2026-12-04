@@ -160,3 +160,60 @@ check the above and if not done, do it. the app and everything needs to be fully
 ```
 Context: "the above" was an older status list saying malformed responses weren't caught and the dashboard wasn't built. Both already existed.
 What it did: Checked the app against the proposal's User Interface Specification and Ethics sections and added what was missing. Interview page: one question at a time with progress, no editing after submit, waiting state, feedback replacing the question area, new-session button, practice-tool statement with measured accuracy, and a note for testers about where answers go. Results page: plain-language explanation, judge-by-profile table with session counts, per-session answer and side-by-side feedback, and batch labeling status. Restyled both pages with the mock-me-1 color palette, without animation. Added 5 tests (66 pass).
+
+## 2026-12-03 17:22
+Tool: Claude (claude.ai)
+Files: PROGRESS.md (also the final report draft and the Checkpoint 4 slides, not in the repo)
+Prompt:
+```
+* Initials: M
+* Which problem they answered (if you know): idk
+* What confused them or what they'd change: Nothing
+* Whether the feedback felt useful: Yes
+* Anything you fixed or plan to fix: None
+
+
+* Initials: H
+* Which problem they answered (if you know): idk
+* What confused them or what they'd change: Nothing
+* Whether the feedback felt useful: Yes
+* Anything you fixed or plan to fix: None
+
+
+* Initials: L
+* Which problem they answered (if you know): idk
+* What confused them or what they'd change: add voice mode to be realer
+* Whether the feedback felt useful: Yes
+* Anything you fixed or plan to fix: None
+
+
+* Initials: K
+* Which problem they answered (if you know): idk
+* What confused them or what they'd change: Nothing
+* Whether the feedback felt useful: Yes
+* Anything you fixed or plan to fix: None
+
+
+* Initials: 
+M
+* Which problem they answered (if you know): idk
+* What confused them or what they'd change: add clues
+* Whether the feedback felt useful: Yes
+* Anything you fixed or plan to fix: None
+```
+What it did: Recorded the five testers' notes in PROGRESS.md, the final report's User testing section and checkpoint table, and the Checkpoint 4 slides.
+
+## 2026-12-03 23:36
+Tool: Claude (claude.ai)
+Files: none in repo (final report)
+Prompt: "proof read final report."
+What it did: Proofread the final report. Fixed two false statements (hit criteria timing, the Oct 22 judge claim), the internship dates, wording and hyphens, turned leftover notes into report text, and added this prompt to the AI bibliography.
+
+## 2026-12-04 00:15
+Tool: Claude (claude.ai)
+Files: none in repo (weekly progress report draft, week of Nov 30 to Dec 4)
+Prompt:
+```
+generate this week weekly report
+```
+What it did: Drafted the weekly progress report form answers from PROGRESS.md, git log, AI_CITATIONS.md, data/labels, data/results and data/human.
